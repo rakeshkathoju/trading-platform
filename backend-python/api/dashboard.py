@@ -69,6 +69,8 @@ class DashboardOverview(BaseModel):
     performance: PerformanceMetrics
 
 
+# Sample URL: GET http://127.0.0.1:8000/dashboard/overview
+# Header: Authorization: Bearer <token>
 @router.get("/overview", response_model=DashboardOverview)
 async def get_overview(current_user: TokenData = Depends(get_current_user)):
     # TODO: aggregate data from portfolio, orders, alerts, and analytics modules
@@ -100,6 +102,8 @@ async def get_overview(current_user: TokenData = Depends(get_current_user)):
     )
 
 
+# Sample URL: GET http://127.0.0.1:8000/dashboard/portfolio
+# Header: Authorization: Bearer <token>
 @router.get("/portfolio", response_model=PortfolioSummary)
 async def get_portfolio_summary(current_user: TokenData = Depends(get_current_user)):
     # TODO: compute from positions and account balance
@@ -116,12 +120,16 @@ async def get_portfolio_summary(current_user: TokenData = Depends(get_current_us
     )
 
 
+# Sample URL: GET http://127.0.0.1:8000/dashboard/positions
+# Header: Authorization: Bearer <token>
 @router.get("/positions", response_model=List[Position])
 async def get_positions(current_user: TokenData = Depends(get_current_user)):
     # TODO: load open positions from database and enrich with live prices
     return []
 
 
+# Sample URL: GET http://127.0.0.1:8000/dashboard/performance?period=1mo
+# Header: Authorization: Bearer <token>
 @router.get("/performance", response_model=PerformanceMetrics)
 async def get_performance(
     period: str = Query("1mo", description="Performance period: 1d, 1w, 1mo, 3mo, 6mo, 1y, all"),
@@ -140,6 +148,8 @@ async def get_performance(
     )
 
 
+# Sample URL: GET http://127.0.0.1:8000/dashboard/alerts/recent?limit=20&unacknowledged_only=false
+# Header: Authorization: Bearer <token>
 @router.get("/alerts/recent", response_model=List[AlertSummary])
 async def get_recent_alerts(
     limit: int = Query(20, ge=1, le=100),
@@ -150,6 +160,8 @@ async def get_recent_alerts(
     return []
 
 
+# Sample URL: POST http://127.0.0.1:8000/dashboard/alerts/{alert_id}/acknowledge
+# Header: Authorization: Bearer <token>
 @router.post("/alerts/{alert_id}/acknowledge")
 async def acknowledge_alert(
     alert_id: str,

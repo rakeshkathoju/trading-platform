@@ -37,6 +37,8 @@ class SignalFeedback(BaseModel):
     notes: Optional[str] = None
 
 
+# Sample URL: GET /signals?symbol=RELIANCE&signal_type=BUY&strategy=rsi_macd&min_confidence=0.7&timeframe=1d&limit=50
+# Sample URL: GET http://127.0.0.1:8000/signals?symbol=RELIANCE&signal_type=BUY&strategy=rsi_macd&min_confidence=0.7&timeframe=1d&limit=50
 @router.get("/", response_model=List[Signal])
 async def list_signals(
     symbol: Optional[str] = Query(None),
@@ -51,6 +53,8 @@ async def list_signals(
     return []
 
 
+# Sample URL: GET /signals/{signal_id}
+# Sample URL: GET http://127.0.0.1:8000/signals/{signal_id}
 @router.get("/{signal_id}", response_model=Signal)
 async def get_signal(
     signal_id: str,
@@ -60,6 +64,8 @@ async def get_signal(
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Signal not found")
 
 
+# Sample URL: GET /signals/latest/RELIANCE?limit=10
+# Sample URL: GET http://127.0.0.1:8000/signals/latest/RELIANCE?limit=10
 @router.get("/latest/{symbol}", response_model=List[Signal])
 async def get_latest_signals_for_symbol(
     symbol: str,
@@ -70,6 +76,10 @@ async def get_latest_signals_for_symbol(
     return []
 
 
+# Sample URL: POST /signals/{signal_id}/feedback
+# Body: {"signal_id":"123","outcome":"WIN","exit_price":2345.6}
+# Sample URL: POST http://127.0.0.1:8000/signals/{signal_id}/feedback
+# Body: {"signal_id":"123","outcome":"WIN","exit_price":2345.6}
 @router.post("/{signal_id}/feedback", status_code=status.HTTP_200_OK)
 async def submit_feedback(
     signal_id: str,
@@ -85,7 +95,8 @@ async def submit_feedback(
     return {"message": "Feedback recorded", "signal_id": signal_id}
 
 
-@router.get("/strategies/list")
+# Sample URL: GET /signals/strategies/list
+# Sample URL: GET http://127.0.0.1:8000/signals/strategies/list
 async def list_strategies(current_user: TokenData = Depends(get_current_user)):
     # TODO: return available strategy names from strategy/ module
     strategies = [

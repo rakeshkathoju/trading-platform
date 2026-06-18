@@ -7,7 +7,7 @@ router = APIRouter(prefix="/market", tags=["market"])
 _breeze = BreezeClient.from_env()
 
 
-@router.get("/quotes")
+# Sample URL: GET http://127.0.0.1:8000/market/quotes?symbol=RELIANCE&exchange=NSE&product_type=cash
 def get_market_quotes(
     symbol: str = Query(..., description="NSE ticker symbol e.g. RELIANCE"),
     exchange: str = Query("NSE", description="NSE | BSE | NFO | MCX"),

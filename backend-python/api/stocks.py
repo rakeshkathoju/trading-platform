@@ -38,6 +38,8 @@ class OHLCVBar(BaseModel):
     volume: int
 
 
+# Sample URL: GET /stocks/quote/RELIANCE
+# Sample URL: GET http://127.0.0.1:8000/stocks/quote/RELIANCE
 @router.get("/quote/{symbol}", response_model=StockQuote)
 async def get_quote(
     symbol: str,
@@ -47,6 +49,8 @@ async def get_quote(
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Market data provider not configured")
 
 
+# Sample URL: GET /stocks/detail/RELIANCE
+# Sample URL: GET http://127.0.0.1:8000/stocks/detail/RELIANCE
 @router.get("/detail/{symbol}", response_model=StockDetail)
 async def get_detail(
     symbol: str,
@@ -56,6 +60,8 @@ async def get_detail(
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Market data provider not configured")
 
 
+# Sample URL: GET /stocks/history/RELIANCE?interval=1d&period=1mo
+# Sample URL: GET http://127.0.0.1:8000/stocks/history/RELIANCE?interval=1d&period=1mo
 @router.get("/history/{symbol}", response_model=List[OHLCVBar])
 async def get_history(
     symbol: str,
@@ -67,6 +73,8 @@ async def get_history(
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Market data provider not configured")
 
 
+# Sample URL: GET /stocks/search?q=RELIANCE&limit=10
+# Sample URL: GET http://127.0.0.1:8000/stocks/search?q=RELIANCE&limit=10
 @router.get("/search", response_model=List[StockQuote])
 async def search_stocks(
     q: str = Query(..., min_length=1, description="Ticker symbol or company name"),
@@ -77,12 +85,18 @@ async def search_stocks(
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Market data provider not configured")
 
 
+# Sample URL: GET /stocks/watchlist
+# Sample URL: GET http://127.0.0.1:8000/stocks/watchlist
+# Header: Authorization: Bearer <token>
 @router.get("/watchlist", response_model=List[StockQuote])
 async def get_watchlist(current_user: TokenData = Depends(get_current_user)):
     # TODO: load watchlist symbols from database and fetch quotes
     return []
 
 
+# Sample URL: POST /stocks/watchlist/RELIANCE
+# Sample URL: POST http://127.0.0.1:8000/stocks/watchlist/RELIANCE
+# Header: Authorization: Bearer <token>
 @router.post("/watchlist/{symbol}", status_code=status.HTTP_201_CREATED)
 async def add_to_watchlist(
     symbol: str,
@@ -92,6 +106,9 @@ async def add_to_watchlist(
     return {"message": f"{symbol.upper()} added to watchlist"}
 
 
+# Sample URL: DELETE /stocks/watchlist/RELIANCE
+# Sample URL: DELETE http://127.0.0.1:8000/stocks/watchlist/RELIANCE
+# Header: Authorization: Bearer <token>
 @router.delete("/watchlist/{symbol}", status_code=status.HTTP_200_OK)
 async def remove_from_watchlist(
     symbol: str,

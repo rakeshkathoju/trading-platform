@@ -20,6 +20,10 @@ app.include_router(orders_router)
 app.include_router(dashboard_router)
 
 
+# http://127.0.0.1:8000/
+# http://127.0.0.1:8000/market/quotes?symbol=CDSL
+# 
+# 
 @app.get("/")
 def home():
     return {"message": "Trading Platform Running"}

@@ -68,6 +68,8 @@ class OrderModify(BaseModel):
     time_in_force: Optional[str] = None
 
 
+# Sample URL: POST http://127.0.0.1:8000/orders/
+# Body: {"symbol":"RELIANCE","side":"BUY","order_type":"MARKET","quantity":10}
 @router.post("/", response_model=Order, status_code=status.HTTP_201_CREATED)
 async def place_order(
     order: OrderCreate,
@@ -77,6 +79,7 @@ async def place_order(
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Execution engine not configured")
 
 
+# Sample URL: GET http://127.0.0.1:8000/orders?symbol=RELIANCE&status=OPEN&side=BUY&limit=50
 @router.get("/", response_model=List[Order])
 async def list_orders(
     symbol: Optional[str] = Query(None),
@@ -89,12 +92,14 @@ async def list_orders(
     return []
 
 
+# Sample URL: GET http://127.0.0.1:8000/orders/open
 @router.get("/open", response_model=List[Order])
 async def list_open_orders(current_user: TokenData = Depends(get_current_user)):
     # TODO: fetch open/pending orders from database
     return []
 
 
+# Sample URL: GET http://127.0.0.1:8000/orders/{order_id}
 @router.get("/{order_id}", response_model=Order)
 async def get_order(
     order_id: str,
@@ -104,6 +109,8 @@ async def get_order(
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
 
 
+# Sample URL: PATCH http://127.0.0.1:8000/orders/{order_id}
+# Body: {"quantity":20, "limit_price":2500}
 @router.patch("/{order_id}", response_model=Order)
 async def modify_order(
     order_id: str,
@@ -114,6 +121,7 @@ async def modify_order(
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Execution engine not configured")
 
 
+# Sample URL: DELETE http://127.0.0.1:8000/orders/{order_id}
 @router.delete("/{order_id}", status_code=status.HTTP_200_OK)
 async def cancel_order(
     order_id: str,
@@ -123,6 +131,7 @@ async def cancel_order(
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Execution engine not configured")
 
 
+# Sample URL: GET http://127.0.0.1:8000/orders/history/trades?symbol=RELIANCE&limit=100
 @router.get("/history/trades", response_model=List[Order])
 async def get_trade_history(
     symbol: Optional[str] = Query(None),

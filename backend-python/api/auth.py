@@ -58,6 +58,8 @@ def get_current_user(token: str = Depends(oauth2_scheme)) -> TokenData:
         raise credentials_exception
 
 
+# Sample URL: POST http://127.0.0.1:8000/auth/register
+# Body: {"username":"demo","email":"demo@example.com","password":"secret"}
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 async def register(user: UserRegister):
     hashed_password = bcrypt.hashpw(user.password.encode(), bcrypt.gensalt()).decode()
@@ -65,6 +67,8 @@ async def register(user: UserRegister):
     return {"message": "User registered successfully", "username": user.username}
 
 
+# Sample URL: POST http://127.0.0.1:8000/auth/login
+# Form data: username=demo, password=secret
 @router.post("/login", response_model=Token)
 async def login(form_data: OAuth2PasswordRequestForm = Depends()):
     # TODO: validate against database
@@ -76,6 +80,8 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
     )
 
 
+# Sample URL: POST http://127.0.0.1:8000/auth/logout
+# Header: Authorization: Bearer <token>
 @router.post("/logout")
 async def logout(current_user: TokenData = Depends(get_current_user)):
     # JWT is stateless; client should discard the token.
@@ -83,11 +89,15 @@ async def logout(current_user: TokenData = Depends(get_current_user)):
     return {"message": "Logged out successfully"}
 
 
+# Sample URL: GET http://127.0.0.1:8000/auth/me
+# Header: Authorization: Bearer <token>
 @router.get("/me")
 async def get_me(current_user: TokenData = Depends(get_current_user)):
     return {"username": current_user.username}
 
 
+# Sample URL: POST http://127.0.0.1:8000/auth/refresh
+# Header: Authorization: Bearer <token>
 @router.post("/refresh", response_model=Token)
 async def refresh_token(current_user: TokenData = Depends(get_current_user)):
     access_token = create_access_token(data={"sub": current_user.username})
